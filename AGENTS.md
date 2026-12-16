@@ -2,7 +2,7 @@
 
 **这是什么**：拾序（Daymark）——面向学生的课程事务应用，Windows 桌面（Tauri 2 统一 exe）+ 安卓 APK + 云端 API，数据本地优先、登录后云同步。产品中文名「拾序」、文件/代码侧一律 `daymark`。
 
-**当前阶段**：**发布后维护更新阶段**（2026-10-08 开发阶段收官；**2026-10-11 v0.2.0 / v0.2.1、2026-10-12 v0.2.2、2026-10-13 v0.2.3 / v0.2.4 已正式发布**——0.2.0=时间语义升级+DATE/DATETIME 精度、生产已迁 007、API d5311a66；0.2.1=Quick Capture 分类修复 + 时间双框协作；0.2.2=排版修正 + 发布改回系列模式；**0.2.3=安卓更新安装器根因修复（PackageInstaller 会话）**；0.2.4=验证码提示文案修复（PR-015）；**网页版 app.daymark.top 已上线并用户验收**）。工作模式 = 发现/修复 bug → 小步发版 → 记档。
+**当前阶段**：**已搁置（2026-12-16 起）**——VPS 于 2026-12-05 到期未续，云端 API（api.daymark.top）停用；Supabase 生产库任其因不活跃自动暂停；数据已导出留底；详见 [`CURRENT_IMPLEMENTATION_STATE.md`](CURRENT_IMPLEMENTATION_STATE.md) §38（含复活清单）。搁置前：**发布后维护更新阶段**（2026-10-08 开发阶段收官；**2026-10-11 v0.2.0 / v0.2.1、2026-10-12 v0.2.2、2026-10-13 v0.2.3 / v0.2.4 已正式发布**——0.2.0=时间语义升级+DATE/DATETIME 精度、生产已迁 007、API d5311a66；0.2.1=Quick Capture 分类修复 + 时间双框协作；0.2.2=排版修正 + 发布改回系列模式；**0.2.3=安卓更新安装器根因修复（PackageInstaller 会话）**；0.2.4=验证码提示文案修复（PR-015）；**网页版 app.daymark.top 已上线并用户验收**）。工作模式 = 发现/修复 bug → 小步发版 → 记档。
 
 ## 按需读（职责边界清晰，别把信息塞回这里）
 
@@ -33,6 +33,6 @@
 ## 环境速查
 
 - Windows 11、pnpm monorepo（`apps/web` React+Vite、`apps/api` Fastify、`packages/*` 分层域模型）；安卓全家与 cargo/rustup 在 E 盘（细节见 ANDROID_APK_BUILD.md）。
-- 服务器：椰子云香港 `206.187.209.142`（`/opt/daymark`，systemd `cm-api` + Caddy 反代 3100）；SSH 密钥 `~/.ssh/id_ed25519_daymark2`；**VPS 带宽仅约 0.3Mbps（PR-002）**。
+- 服务器（**已于 2026-12-05 到期，未续费**）：椰子云香港 `206.187.209.142`（`/opt/daymark`，systemd `cm-api` + Caddy 反代 3100）；SSH 密钥 `~/.ssh/id_ed25519_daymark2`；**VPS 带宽仅约 0.3Mbps（PR-002）**。
 - GitHub：`violetsnowl/Daymark`——**系列 Release 策略**（`0.2.x` 每版并入 `v0.2.0`、**不新建 Tag**；Tag 只建不移；`v0.1.0` 历史永久保留；同系列资产不清理），当前版本 **0.2.4**（系列 Tag `v0.2.0` → `e3d326dc`，Release 标题 `Daymark 拾序 v0.2.0` 下 0.2.0/0.2.1/0.2.2/0.2.3/0.2.4 五版并存）。发布脚本 `scripts/publish_release.py`（安全模型与中转上传见 HOT_UPDATE_RELEASE.md）。
 - 官网 daymark.top 已上线（独立仓库；含下载页 /download/）；网页版 app.daymark.top 已上线并用户验收（2026-10-12，见 [`docs/WEB_VERSION_DEPLOY.md`](docs/WEB_VERSION_DEPLOY.md)）。

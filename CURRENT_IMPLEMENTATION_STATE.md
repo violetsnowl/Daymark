@@ -2,8 +2,9 @@
 
 > **口径说明（2026-10-09 对齐）**：文首「事实基准」是唯一现行口径，**覆盖下文一切历史快照**。§1–§7 保留开发期定稿原文供追溯，其中的「当前」「仍缺」「BLOCKED」只反映当时；§8 起是按日期的史实流水。与本文冲突时，以 **文首事实基准 + [`AGENTS.md`](AGENTS.md) + §25–§26** 为准。待修 bug 见 [`docs/POST_RELEASE_BUGS.md`](docs/POST_RELEASE_BUGS.md)。
 
-## 事实基准（现行，2026-10-13 v0.2.4 发布后）
+## 事实基准（现行，2026-10-13 v0.2.4 发布后；2026-12-16 起项目搁置，见 §38）
 
+- **搁置状态（2026-12-16）**：VPS 2026-12-05 到期未续 → 云端 API 停用；Supabase 生产库（`xaqmzjhvewkrpnqaunwd`，Free 计划）任其因不活跃自动暂停；数据已导出留底；行级安全已开并补入迁移 008。详见 §38。
 - **项目**：拾序 Daymark——面向学生的课程事务应用（Windows Tauri 2 + 安卓 APK + 云端 API；本地优先、登录后云同步）。代码/文件侧 `daymark`。
 - **当前阶段**：**发布后维护更新阶段**（开发阶段 2026-10-08 结束；**v0.2.0 / v0.2.1 / v0.2.2 / v0.2.3 / v0.2.4 均已发布**，2026-10-11～10-13；**网页版 app.daymark.top 已上线并验收**，2026-10-12）。工作模式 = 发现/修复 bug → 小步发版 → 记档。
 - **产品/发布**：GitHub `violetsnowl/Daymark`；**系列 Release 策略**（2026-10-12 恢复 0.1.x 打法：0.2.x 每个版本并入 `v0.2.0`、**不新建 Tag**；Tag 只建不移），当前版本 **0.2.4**（系列 Tag `v0.2.0` → `e3d326dc`）；见 [`docs/HOT_UPDATE_RELEASE.md`](docs/HOT_UPDATE_RELEASE.md)。
@@ -723,3 +724,12 @@ Gate 实测（2026-09-29 11:18）：`pnpm format:check` / `pnpm lint` / `pnpm ty
 - **未决 / 风险**：① 失败态专项仍未做（不阻断）；② 在册观察：PR-002（VPS 带宽）、PR-013（识别偶发超时）、PR-014（通知投递外键）。
 - **AGENTS.md 口径已同步**（`1fc291a`，用户确认）：当前阶段发布列表含 v0.2.4；GitHub 段当前版本 0.2.4（五版并存）；状态索引行 §34–37。
 - **跨 agent 移交路径**：`AGENTS.md` → 本文（§34–§37 = 安装器修复、v0.2.3 发布收尾、v0.2.4 发布）→ `docs/HOT_UPDATE_RELEASE.md`（发版 + 演练 SOP + 踩坑速查）→ `docs/POST_RELEASE_BUGS.md`（总账）。生产副作用（发版 / 改清单 / 部署）**仍需逐项授权**。
+
+## 38. 项目搁置：服务器到期、数据库任其暂停（2026-12-16，跨 agent 交接点）
+
+- **起因**：Supabase 2026-12-15 来信，`course-manager`（`xaqmzjhvewkrpnqaunwd`，Free 计划）连续 7 天以上活动不足，即将自动暂停（官方文档：警告后约一周执行）。排查发现香港 VPS 已于 **2026-12-05 到期未续费**，`api.daymark.top` 随之停用，云同步/AI 识别从那天起不可用；最后一次真实数据写入 2026-11-26、最后一次登录令牌刷新 2026-12-10。用户决定**搁置项目，不续费、不保活**。
+- **数据库现状**：任其自动暂停（不收费、数据保留）。恢复：Supabase Dashboard → 项目 → **Resume project**，几分钟可用；官方文档写暂停后 **90 天**内可恢复（来信写 1 年，按 90 天算），过期后仍可下载数据。各设备本地数据（Dexie，本地优先）不受影响。
+- **行级安全（RLS）**：2026-12-16 02:34 UTC 已在生产库对 public 全部 21 张表开启 RLS、不加策略（Supabase 迁移 `20261216023418 enable_rls_on_public_tables`）。依据：浏览器端 supabase-js 只用于 Auth，数据全部经 `apps/api` 以表属主身份走 `DATABASE_URL`（绕过 RLS），因此 Data API（anon/authenticated）读到 0 行、API 不受影响；Security Advisor 的 critical `rls_disabled_in_public` 已消除。本提交补入 `backend/migrations/008_enable_rls.sql`（幂等；PGlite 上 001–008 实跑核验：21 张表全部开启、重复执行无错）。生产 `public.schema_migrations` 仍只记到 007，复活后跑 `db:migrate` 会无害地重放 008 并登记。
+- **数据留底**：2026-12-16 只读导出 public 全部 21 张表、共 3549 行（每表一个 JSON + 行数清单，与库内条数逐表核对一致）；**不入库**，保存在用户侧。未导出 auth schema（登录账号、密码哈希、令牌）。
+- **复活清单（如需重启项目）**：① Supabase Dashboard 恢复项目（或按导出数据重建）；② 新服务器按 `docs/PRODUCTION_UPGRADE_RUNBOOK.md` 部署 API，**轮换旧 VPS `.env` 中的密钥**（AI key、数据库密码等，旧机器已到期回收）；③ `pnpm db:migrate`（会应用 008）；④ 若保持 Free 计划，需有每日真实数据库请求，否则会再次因不活跃暂停（或升级 Pro，每月 25 美元起）；⑤ 更新本节与 `AGENTS.md` 的阶段口径。
+- **本提交门控说明**：仅改文档与新增一个 SQL 迁移文件，未改任何代码；已跑 `prettier --check`（改动文件）；全量 `lint` / `typecheck` / `test` / `cargo check` 未在本次环境中运行。
